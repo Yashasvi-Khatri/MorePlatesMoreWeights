@@ -120,7 +120,7 @@ function rsImg(f,px){return new Promise(res=>{const r=new FileReader();r.onload=
 function av(){const e=$("av");if(P.photo){e.src=P.photo;e.hidden=false}else e.hidden=true}
 async function upP(inp){const f=inp.files&&inp.files[0];if(!f)return;const d=await rsImg(f,256);const{error}=await sb.from("profile").update({photo:d}).eq("user_id",S.user.id);if(error){$("pv").innerHTML=`<span class="m">${esc(error.message)}</span>`;return}P.photo=d;av();setView()}
 async function wpick(id){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=async()=>{const f=i.files[0];if(!f)return;const d=await rsImg(f,480);const{error}=await sb.from("workouts").update({photo:d}).eq("id",id);if(error){$("ims")&&alert(error.message);return}todayView()};i.click()}
-async function suppUp(p){SP={day,water:0,creatine:false,fishoil:false,...(SP||{}),...p};await sb.from("supps").upsert({user_id:S.user.id,day:SP.day,water:SP.water,creatine:SP.creatine,fishoil:SP.fishoil},{onConflict:"user_id,day"});todayView()}
+async function suppUp(p){SP={day,water:0,creatine:false,fishoil:false,...(SP||{}),...p};const{error}=await sb.from("supps").upsert({user_id:S.user.id,day:SP.day,water:SP.water,creatine:SP.creatine,fishoil:SP.fishoil},{onConflict:"user_id,day"});if(error){alert("Supplements not saving — run the supps SQL in Supabase first. "+error.message);SP=null;todayView();return}todayView()}
 function modWater(d){suppUp({water:Math.max(0,((SP&&SP.water)||0)+d)})}
 function togSupp(k){suppUp({[k]:!(SP&&SP[k])})}
 async function del(t,id){await sb.from(t).delete().eq("id",id);todayView()}
@@ -129,14 +129,15 @@ async function del(t,id){await sb.from(t).delete().eq("id",id);todayView()}
 async function rep(n){
  let from,to;
  if(n==7){to=ref;from=add(to,-6)}else{const d=new Date(ref+"T12:00:00");from=iso(new Date(d.getFullYear(),d.getMonth(),1));to=iso(new Date(d.getFullYear(),d.getMonth()+1,0))}
- const[m0,w0,ss0]=await Promise.all([all((a,b)=>sb.from("meals").select("*").gte("day",from).lte("day",to).order("id").range(a,b)),all((a,b)=>sb.from("workouts").select("*").gte("day",from).lte("day",to).order("id").range(a,b)),all((a,b)=>sb.from("sets").select("*").gte("day",from).lte("day",to).order("id").range(a,b))]);
- const m=m0||[],w=w0||[],ss=ss0||[];
+ const[m0,w0,ss0,sp0]=await Promise.all([all((a,b)=>sb.from("meals").select("*").gte("day",from).lte("day",to).order("id").range(a,b)),all((a,b)=>sb.from("workouts").select("*").gte("day",from).lte("day",to).order("id").range(a,b)),all((a,b)=>sb.from("sets").select("*").gte("day",from).lte("day",to).order("id").range(a,b)),all((a,b)=>sb.from("supps").select("*").gte("day",from).lte("day",to).order("id").range(a,b))]);
+ const m=m0||[],w=w0||[],ss=ss0||[],sp=sp0||[];
  const days=[];for(let d=from;d<=to;d=add(d,1))days.push(d);
  const rows=days.map(d=>{const mm=m.filter(x=>x.day==d),ww=w.filter(x=>x.day==d),ex=ww.reduce((a,x)=>a+x.kcal,0);return{d,n:mm.length,s:sum(mm),ex,T:tg(ex),tr:ww.length}});
  const L=rows.filter(r=>r.n),N=L.length||1,avg=f=>L.reduce((a,r)=>a+f(r),0)/N;
  const ak=avg(r=>r.s.kcal),at=avg(r=>r.T.k),am=avg(r=>r.T.maint),ap=avg(r=>r.s.protein),sur=ak-am;
  const mx=Math.max(...rows.map(r=>Math.max(r.s.kcal,r.T.k)),1);
  const ws=ss.filter(x=>x.set_type!="warmup"),sess=new Set(ss.map(x=>x.day)).size,wks=days.length/7;
+ const aw=sp.reduce((a,x)=>a+(x.water||0),0)/days.length/1000,ad=k=>Math.round(sp.filter(x=>x[k]).length/days.length*100);
  const gs={};G.forEach(g=>gs[g]=0);ws.forEach(x=>{const g=grp(x.exercise);if(gs[g]!=null)gs[g]++});
  const weak=G.filter(g=>gs[g]/wks<8);
  const lows=MN.filter(x=>x[2]!="sodium"&&L.length&&avg(r=>r.s[x[2]])<.7*avg(r=>mt(r.T.k,x[2])));
@@ -155,11 +156,12 @@ async function rep(n){
  else{
   if(sess<(n==7?4:16))nt.push(`Only ${sess} training days. Consistency builds size, so show up.`);else nt.push(`${sess} training days. Good, keep stacking them.`);
   if(weak.length)nt.push(`Under-trained: ${weak.map(g=>`${g} (${(gs[g]/wks).toFixed(1)} sets/wk)`).join(", ")}. Aim for 10–16 hard sets per muscle per week.`)}
+ if(sp.length&&(aw<3||ad("creatine")<70||ad("fishoil")<70))nt.push(`Hydration & supps: water avg ${aw.toFixed(1)} L/day (target 4 L), creatine ${ad("creatine")}% of days, fish oil ${ad("fishoil")}% — consistency beats perfection.`);
  nt.push("Sleep 7–9 hours. Growth happens in bed, not in the gym.");
- COACH=`${n==7?"Week":"Month"} ${from} to ${to}: logged ${L.length}/${days.length} days; avg ${Math.round(ak)} kcal vs target ${Math.round(at)}; surplus ${Math.round(sur)} vs maintenance; avg protein ${Math.round(ap)} g (weight ${P.weight} kg); lagging micros: ${lows.map(x=>x[0]).join(", ")||"none"}; training days ${sess}; weekly hard sets: ${G.map(g=>g+" "+(gs[g]/wks).toFixed(1)).join(", ")}.`;
+ COACH=`${n==7?"Week":"Month"} ${from} to ${to}: logged ${L.length}/${days.length} days; avg ${Math.round(ak)} kcal vs target ${Math.round(at)}; surplus ${Math.round(sur)} vs maintenance; avg protein ${Math.round(ap)} g (weight ${P.weight} kg); lagging micros: ${lows.map(x=>x[0]).join(", ")||"none"}; training days ${sess}; weekly hard sets: ${G.map(g=>g+" "+(gs[g]/wks).toFixed(1)).join(", ")}; water ${aw.toFixed(1)} L/day; creatine ${ad("creatine")}% days; fish oil ${ad("fishoil")}% days.`;
  const title=n==7?`${from} → ${to}`:new Date(from+"T12:00:00").toLocaleString("en",{month:"long",year:"numeric"});
  A.innerHTML=`<div class="r"><button class="g s" onclick="shift(${n},-1)">‹</button><div class="big" style="font-size:19px;text-align:center;align-self:center">${title}</div><button class="g s" onclick="shift(${n},1)">›</button></div>
- <div class="card"><h2>${n==7?"Weekly":"Monthly"} report</h2><div class="l"><span>Days logged</span><b>${L.length} / ${days.length}</b></div><div class="l"><span>Avg calories</span><b>${Math.round(ak)} / ${Math.round(at)} kcal</b></div><div class="l"><span>Avg surplus vs maintenance</span><b>${L.length?(sur>=0?"+":"")+Math.round(sur):"–"} kcal</b></div><div class="l"><span>Est. weight change from surplus</span><b>${L.length?(sur*L.length/7700).toFixed(2)+" kg":"–"}</b></div><div class="l"><span>Training days (Hevy)</span><b>${sess}</b></div></div>
+ <div class="card"><h2>${n==7?"Weekly":"Monthly"} report</h2><div class="l"><span>Days logged</span><b>${L.length} / ${days.length}</b></div><div class="l"><span>Avg calories</span><b>${Math.round(ak)} / ${Math.round(at)} kcal</b></div><div class="l"><span>Avg surplus vs maintenance</span><b>${L.length?(sur>=0?"+":"")+Math.round(sur):"–"} kcal</b></div><div class="l"><span>Est. weight change from surplus</span><b>${L.length?(sur*L.length/7700).toFixed(2)+" kg":"–"}</b></div><div class="l"><span>Training days (Hevy)</span><b>${sess}</b></div><div class="l"><span>Avg water</span><b>${sp.length?aw.toFixed(1)+" L/day":"–"}</b></div><div class="l"><span>Creatine taken</span><b>${sp.length?ad("creatine")+"% of days":"–"}</b></div><div class="l"><span>Fish oil taken</span><b>${sp.length?ad("fishoil")+"% of days":"–"}</b></div></div>
  <div class="card"><h2>Calories per day</h2><div class="ch">${rows.map(r=>`<i class="${r.n?"":"z"}" title="${r.d}" style="height:${Math.max(1,(r.n?r.s.kcal:r.T.k*.04)/mx*100)}%"></i>`).join("")}</div><div class="m">Grey = not logged. Avg target ${Math.round(at)} kcal.</div></div>
  <div class="card"><h2>Average macros</h2>${bar("Protein",ap,avg(r=>r.T.pr),GR,"g")}${bar("Carbs",avg(r=>r.s.carbs),avg(r=>r.T.c),"#5f7a8c","g")}${bar("Fat",avg(r=>r.s.fat),avg(r=>r.T.f),BR,"g")}</div>
  <div class="card"><h2>Average micronutrients</h2>${MN.map(x=>bar(x[0],avg(r=>r.s[x[2]]),avg(r=>mt(r.T.k,x[2])),x[2]=="sodium"?"#8c8577":GR,x[1])).join("")}</div>
