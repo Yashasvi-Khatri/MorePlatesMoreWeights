@@ -23,12 +23,12 @@ ul.n{margin:0;padding:0;list-style:none}ul.n li{padding:7px 0 7px 14px;border-bo
 svg text{font-family:Oswald,sans-serif;fill:var(--tx);font-size:11px}
 .pl{padding:8px 0;border-bottom:1px solid var(--line)}.pl b{font:400 15px Anton,Impact,sans-serif;letter-spacing:.06em;color:var(--br)}
 </style></head><body>
-<header><h1>More<b>Plates</b>More<b>Weights</b></h1><div class="tag" id="tag">Mass · Proportion · Symmetry</div></header>
+<header><h1>More<b>Plates</b>More<b>Weights</b></h1><div class="tag" id="tag">Mass · Proportion · Symmetry</div><img id="av" hidden style="width:44px;height:44px;object-fit:cover;border:2px solid var(--br);display:block;margin:8px auto 0"></header>
 <div id="app"></div><nav id="nav" hidden></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const SUPABASE_URL="https://biatkzgboddepgjvyyou.supabase.co", SUPABASE_ANON_KEY="sb_publishable_Kv_NUW3ZwVIVt6c41TmbSw_Akc8AhI2";
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=i=>document.getElementById(i);
 const K=["kcal","protein","carbs","fat","fiber","calcium","iron","potassium","magnesium","zinc","sodium"];
 const MN=[["Fiber","g","fiber"],["Calcium","mg","calcium"],["Iron","mg","iron"],["Potassium","mg","potassium"],["Magnesium","mg","magnesium"],["Zinc","mg","zinc"],["Sodium (limit)","mg","sodium"]];
@@ -74,7 +74,7 @@ async function init(){
  const{data:{session}}=await sb.auth.getSession();if(!session)return authView();S=session;
  const{data}=await sb.from("profile").select("*").maybeSingle();
  if(data)P=data;else await sb.from("profile").insert({...P});
- $("nav").hidden=false;go(tab)}
+ av();$("nav").hidden=false;go(tab)}
 function go(t){tab=t;$("nav").innerHTML=[["today","Log"],["week","Week"],["month","Month"],["iron","Iron"],["set","Setup"]].map(x=>`<button class="${t==x[0]?"on":""}" onclick="go('${x[0]}')">${x[1]}</button>`).join("");({today:todayView,week:()=>rep(7),month:()=>rep(30),iron:ironView,set:setView})[t]()}
 const notes=(t,l)=>`<div class="card"><h2>${t}</h2><ul class="n">${l.map(x=>`<li>${x}</li>`).join("")}</ul><button class="g" style="margin-top:10px" id="cb" onclick="coach()">Ask the AI coach</button><div class="m" id="co" style="white-space:pre-wrap;margin-top:8px"></div></div>`;
 async function coach(){const b=$("cb"),o=$("co");b.disabled=true;o.textContent="Coach is thinking…";
@@ -105,7 +105,7 @@ async function todayView(){
  <div class="card"><h2>Log a meal</h2><textarea id="ai" rows="3" placeholder="e.g. 2 rotis with 300 g curd and 1 scoop whey"></textarea><button id="aib" style="margin-top:6px" onclick="analyse()">Calculate &amp; log</button><div class="m" id="ais"></div></div>
  <div class="card"><h2>Food log</h2>${m.length?m.map(e=>`<div class="it"><span>${esc(e.name)}<br><span class="m">${Math.round(e.kcal)} kcal · P ${Math.round(e.protein)} C ${Math.round(e.carbs)} F ${Math.round(e.fat)}</span></span><button onclick="del('meals',${e.id})">✕</button></div>`).join(""):'<span class="m">Nothing logged yet.</span>'}</div>
  <div class="card"><h2>The iron</h2>${ws.length?Object.keys(byEx).map(k=>{const b=byEx[k].reduce((a,x)=>x.weight_kg>a.weight_kg?x:a);return`<div class="it"><span>${esc(k)}</span><span class="m">${byEx[k].length} sets · top ${b.weight_kg}×${b.reps}</span></div>`}).join(""):'<span class="m">No Hevy sets for this day.</span>'}
- <div class="r" style="margin-top:10px"><select id="tt">${TR.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join("")}</select><input id="tm" class="s" type="number" value="90"></div><button onclick="train()">Add training minutes</button>${w.map(x=>`<div class="it"><span>${esc(x.name)} ${x.minutes} min <span class="m">+${Math.round(x.kcal)} kcal</span></span><button onclick="del('workouts',${x.id})">✕</button></div>`).join("")}</div>
+ <div class="r" style="margin-top:10px"><select id="tt">${TR.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join("")}</select><input id="tm" class="s" type="number" value="90"></div><button onclick="train()">Add training minutes</button>${w.map(x=>`<div class="it"><span>${esc(x.name)} ${x.minutes} min <span class="m">+${Math.round(x.kcal)} kcal</span></span>${x.photo?`<a href="${x.photo}" target="_blank" rel="noopener"><img src="${x.photo}" style="width:36px;height:36px;object-fit:cover;border:1px solid var(--line);display:block"></a>`:`<button class="g" style="width:36px;padding:4px" title="Add photo" onclick="wpick(${x.id})">+</button>`}<button onclick="del('workouts',${x.id})">✕</button></div>`).join("")}</div>
  <div class="card"><h2>Micronutrients</h2>${MN.map(x=>bar(x[0],s[x[2]],mt(T.k,x[2]),x[2]=="sodium"?"#8c8577":GR,x[1])).join("")}<div class="m">AI estimates. Treat as approximate.</div></div>`+notes("Coach's notes",nt)}
 async function analyse(){
  const t=$("ai").value.trim();if(!t)return;$("ais").textContent="Calculating…";$("aib").disabled=true;
@@ -114,6 +114,10 @@ async function analyse(){
   const{error}=await sb.from("meals").insert(j.items.map(x=>{const o={day,name:x.n};K.forEach((k,i)=>o[k]=x.v[i]);return o}));if(error)throw error;todayView()}
  catch(e){$("ais").textContent=e.message||"Error";$("aib").disabled=false}}
 async function train(){const t=TR[$("tt").value],m=+$("tm").value||0;await sb.from("workouts").insert({day,name:t[0],minutes:m,kcal:(t[1]-1)*P.weight*m/60});todayView()}
+function rsImg(f,px){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,px/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.72))};im.src=r.result};r.readAsDataURL(f)})}
+function av(){const e=$("av");if(P.photo){e.src=P.photo;e.hidden=false}else e.hidden=true}
+async function upP(inp){const f=inp.files&&inp.files[0];if(!f)return;const d=await rsImg(f,256);const{error}=await sb.from("profile").update({photo:d}).eq("user_id",S.user.id);if(error){$("pv").innerHTML=`<span class="m">${esc(error.message)}</span>`;return}P.photo=d;av();setView()}
+async function wpick(id){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=async()=>{const f=i.files[0];if(!f)return;const d=await rsImg(f,480);const{error}=await sb.from("workouts").update({photo:d}).eq("id",id);if(error){$("ims")&&alert(error.message);return}todayView()};i.click()}
 async function del(t,id){await sb.from(t).delete().eq("id",id);todayView()}
 
 // ---------- WEEK / MONTH ----------
@@ -211,7 +215,7 @@ async function ironView(){
  <div class="card"><h2>Training plan</h2><select onchange="localStorage.setItem('mpw_days',this.value);ironView()">${[3,4,5,6].map(n=>`<option value="${n}" ${n==d?"selected":""}>${n} days a week</option>`).join("")}</select>${plan}<div class="m" style="margin-top:8px">Progression: hit the top of the rep range on every set, then add weight (2.5 kg upper body, 5 kg lower body) and start the range again. Deload a week every 6–8 weeks.</div></div>`}
 
 // ---------- SETUP ----------
-function setView(){A.innerHTML=`<div class="card"><h2>Profile & goal</h2>${[["weight","Weight kg"],["height","Height cm"],["age","Age"],["surplus","Bulk surplus kcal"],["activity","Baseline activity ×"]].map(x=>`<label class="m">${x[1]}<input id="p_${x[0]}" type="number" step="any" value="${P[x[0]]}"></label>`).join("")}<button style="margin-top:8px" onclick="saveP()">Save</button></div><div class="card"><button class="g" onclick="sb.auth.signOut().then(()=>authView())">Log out</button></div>`}
+function setView(){A.innerHTML=`<div class="card"><h2>Profile & goal</h2>${[["weight","Weight kg"],["height","Height cm"],["age","Age"],["surplus","Bulk surplus kcal"],["activity","Baseline activity ×"]].map(x=>`<label class="m">${x[1]}<input id="p_${x[0]}" type="number" step="any" value="${P[x[0]]}"></label>`).join("")}<button style="margin-top:8px" onclick="saveP()">Save</button></div><div class="card"><h2>Profile photo</h2><div id="pv">${P.photo?`<img src="${P.photo}" style="width:72px;height:72px;object-fit:cover;border:2px solid var(--br)">`:'<span class="m">No photo yet.</span>'}</div><input type="file" accept="image/*" onchange="upP(this)" style="margin-top:8px"><div class="m">Shown under your name in the header. Stored as a small compressed image.</div></div><div class="card"><button class="g" onclick="sb.auth.signOut().then(()=>authView())">Log out</button></div>`}
 async function saveP(){["weight","height","age","surplus","activity"].forEach(k=>P[k]=+$("p_"+k).value);await sb.from("profile").update(P).eq("user_id",S.user.id);go("today")}
 init();
 </script></body></html>
