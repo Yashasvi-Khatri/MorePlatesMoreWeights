@@ -40,7 +40,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const add=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return iso(d)};
 const mon=s=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
-let P={weight:72.2,height:180,age:21,surplus:500,activity:1.5},S=null,tab="today",day=iso(new Date()),ref=day,COACH="";
+let P={weight:72.2,height:180,age:21,surplus:500,activity:1.5},S=null,tab="today",day=iso(new Date()),ref=day,COACH="",SP=null;
 const A=$("app");
 const tg=ex=>{const bmr=10*P.weight+6.25*P.height-5*P.age+5,base=bmr*P.activity,k=base+P.surplus+ex,pr=2*P.weight,f=.25*k/9;return{bmr,base,k,pr,f,c:(k-4*pr-9*f)/4,maint:base+ex}};
 const mt=(k,key)=>({fiber:14*k/1000,calcium:1000,iron:8,potassium:3400,magnesium:400,zinc:11,sodium:2300})[key];
@@ -82,8 +82,8 @@ async function coach(){const b=$("cb"),o=$("co");b.disabled=true;o.textContent="
 
 // ---------- LOG (daily) ----------
 async function todayView(){
- const[{data:m0},{data:w0},{data:ss0}]=await Promise.all([sb.from("meals").select("*").eq("day",day).order("id"),sb.from("workouts").select("*").eq("day",day).order("id"),sb.from("sets").select("*").eq("day",day).order("id")]);
- const m=m0||[],w=w0||[],ss=ss0||[];
+ const[{data:m0},{data:w0},{data:ss0},{data:sp0}]=await Promise.all([sb.from("meals").select("*").eq("day",day).order("id"),sb.from("workouts").select("*").eq("day",day).order("id"),sb.from("sets").select("*").eq("day",day).order("id"),sb.from("supps").select("*").eq("day",day).maybeSingle()]);
+ const m=m0||[],w=w0||[],ss=ss0||[];SP=sp0||null;
  const s=sum(m),ex=w.reduce((a,x)=>a+x.kcal,0),T=tg(ex),left=T.k-s.kcal,ws=ss.filter(x=>x.set_type!="warmup");
  const lows=MN.filter(x=>x[2]!="sodium"&&m.length&&s[x[2]]<.6*mt(T.k,x[2])).map(x=>x[2]);
  const nt=[];
@@ -97,7 +97,7 @@ async function todayView(){
   if(lows.length)nt.push("Low so far: "+lows.map(k=>`${k} (${Math.round(s[k]/mt(T.k,k)*100)}%)`).join(", ")+". Fix with "+lows.map(k=>FOOD[k]).filter(Boolean)[0]+".");
   if(s.sodium>2300)nt.push("Sodium is above 2300 mg. Ease off packaged and salty food.")}
  if(!w.length&&!ws.length)nt.push("No training logged. Log it so tomorrow's numbers make sense. Rest days are allowed, skipped days are not a plan.");
- COACH=`Day ${day}: ate ${Math.round(s.kcal)} of ${Math.round(T.k)} kcal; protein ${Math.round(s.protein)} of ${Math.round(T.pr)} g; carbs ${Math.round(s.carbs)} of ${Math.round(T.c)} g; fat ${Math.round(s.fat)} of ${Math.round(T.f)} g; low micros: ${lows.join(", ")||"none"}; trained: ${ws.length?ws.length+" sets":w.length?"yes":"no"}.`;
+ COACH=`Day ${day}: ate ${Math.round(s.kcal)} of ${Math.round(T.k)} kcal; protein ${Math.round(s.protein)} of ${Math.round(T.pr)} g; carbs ${Math.round(s.carbs)} of ${Math.round(T.c)} g; fat ${Math.round(s.fat)} of ${Math.round(T.f)} g; low micros: ${lows.join(", ")||"none"}; trained: ${ws.length?ws.length+" sets":w.length?"yes":"no"}; water ${(SP&&SP.water)||0}/8 glasses; creatine ${(SP&&SP.creatine)?"yes":"no"}; fish oil ${(SP&&SP.fishoil)?"yes":"no"}.`;
  const byEx={};ws.forEach(x=>{(byEx[x.exercise]=byEx[x.exercise]||[]).push(x)});
  A.innerHTML=`<div class="r"><button class="g s" onclick="day=add(day,-1);todayView()">‹</button><input type="date" value="${day}" onchange="day=this.value;todayView()"><button class="g s" onclick="day=add(day,1);todayView()">›</button></div>
  <div class="card"><h2>The fuel</h2><div class="big">${Math.round(s.kcal)} <span class="m">/ ${Math.round(T.k)} kcal</span></div><div class="b"><i style="width:${Math.min(100,s.kcal/T.k*100)}%;background:${RD}"></i></div><div class="m">${left>=0?Math.round(left)+" kcal left":"Target reached (+"+Math.round(-left)+")"} · maintenance ${Math.round(T.maint)} + bulk ${P.surplus}</div></div>
@@ -106,6 +106,7 @@ async function todayView(){
  <div class="card"><h2>Food log</h2>${m.length?m.map(e=>`<div class="it"><span>${esc(e.name)}<br><span class="m">${Math.round(e.kcal)} kcal · P ${Math.round(e.protein)} C ${Math.round(e.carbs)} F ${Math.round(e.fat)}</span></span><button onclick="del('meals',${e.id})">✕</button></div>`).join(""):'<span class="m">Nothing logged yet.</span>'}</div>
  <div class="card"><h2>The iron</h2>${ws.length?Object.keys(byEx).map(k=>{const b=byEx[k].reduce((a,x)=>x.weight_kg>a.weight_kg?x:a);return`<div class="it"><span>${esc(k)}</span><span class="m">${byEx[k].length} sets · top ${b.weight_kg}×${b.reps}</span></div>`}).join(""):'<span class="m">No Hevy sets for this day.</span>'}
  <div class="r" style="margin-top:10px"><select id="tt">${TR.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join("")}</select><input id="tm" class="s" type="number" value="90"></div><button onclick="train()">Add training minutes</button>${w.map(x=>`<div class="it"><span>${esc(x.name)} ${x.minutes} min <span class="m">+${Math.round(x.kcal)} kcal</span></span>${x.photo?`<a href="${x.photo}" target="_blank" rel="noopener"><img src="${x.photo}" style="width:36px;height:36px;object-fit:cover;border:1px solid var(--line);display:block"></a>`:`<button class="g" style="width:36px;padding:4px" title="Add photo" onclick="wpick(${x.id})">+</button>`}<button onclick="del('workouts',${x.id})">✕</button></div>`).join("")}</div>
+ <div class="card"><h2>Water &amp; supps</h2><div class="it"><span>Water · ${(SP&&SP.water)||0} / 8 glasses (250 ml)</span><span><button class="g" style="width:36px;padding:4px" onclick="modWater(-1)">−</button> <button class="g" style="width:36px;padding:4px" onclick="modWater(1)">+</button></span></div><div class="it"><span>Creatine 5 g</span><button ${SP&&SP.creatine?"":"class=g"} style="width:auto;padding:4px 12px" onclick="togSupp('creatine')">${SP&&SP.creatine?"Taken":"Tap"}</button></div><div class="it"><span>Fish oil</span><button ${SP&&SP.fishoil?"":"class=g"} style="width:auto;padding:4px 12px" onclick="togSupp('fishoil')">${SP&&SP.fishoil?"Taken":"Tap"}</button></div></div>
  <div class="card"><h2>Micronutrients</h2>${MN.map(x=>bar(x[0],s[x[2]],mt(T.k,x[2]),x[2]=="sodium"?"#8c8577":GR,x[1])).join("")}<div class="m">AI estimates. Treat as approximate.</div></div>`+notes("Coach's notes",nt)}
 async function analyse(){
  const t=$("ai").value.trim();if(!t)return;$("ais").textContent="Calculating…";$("aib").disabled=true;
@@ -118,6 +119,9 @@ function rsImg(f,px){return new Promise(res=>{const r=new FileReader();r.onload=
 function av(){const e=$("av");if(P.photo){e.src=P.photo;e.hidden=false}else e.hidden=true}
 async function upP(inp){const f=inp.files&&inp.files[0];if(!f)return;const d=await rsImg(f,256);const{error}=await sb.from("profile").update({photo:d}).eq("user_id",S.user.id);if(error){$("pv").innerHTML=`<span class="m">${esc(error.message)}</span>`;return}P.photo=d;av();setView()}
 async function wpick(id){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=async()=>{const f=i.files[0];if(!f)return;const d=await rsImg(f,480);const{error}=await sb.from("workouts").update({photo:d}).eq("id",id);if(error){$("ims")&&alert(error.message);return}todayView()};i.click()}
+async function suppUp(p){SP={day,water:0,creatine:false,fishoil:false,...(SP||{}),...p};await sb.from("supps").upsert({user_id:S.user.id,day:SP.day,water:SP.water,creatine:SP.creatine,fishoil:SP.fishoil},{onConflict:"user_id,day"});todayView()}
+function modWater(d){suppUp({water:Math.max(0,((SP&&SP.water)||0)+d)})}
+function togSupp(k){suppUp({[k]:!(SP&&SP[k])})}
 async function del(t,id){await sb.from(t).delete().eq("id",id);todayView()}
 
 // ---------- WEEK / MONTH ----------
