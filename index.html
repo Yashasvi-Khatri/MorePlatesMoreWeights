@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="color-scheme" content="dark"><title>MorePlatesMoreWeights</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121110;--card:#1c1a17;--tx:#efe6d2;--mut:#9b927e;--red:#b3261e;--br:#b8892b;--line:#3a352c}
+*{box-sizing:border-box}body{margin:auto;background:var(--bg);color:var(--tx);font:16px/1.4 Oswald,"Arial Narrow",sans-serif;padding:0 12px 84px;max-width:600px}
+header{border-top:5px solid var(--br);border-bottom:2px solid var(--br);margin:0 -12px;padding:12px 12px 8px;text-align:center;background:#0b0a09}
+h1{font:400 25px/1 Anton,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0}h1 b{color:var(--red);font-weight:400}
+.tag{color:var(--br);font-size:12px;letter-spacing:.25em;text-transform:uppercase;margin-top:5px}
+.card{background:var(--card);border:2px solid var(--line);border-left:6px solid var(--red);padding:14px;margin:12px 0}
+h2{font:400 17px Anton,Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--br);margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+input,select,textarea,button{font:inherit;color:var(--tx);background:#0f0e0c;border:2px solid var(--line);border-radius:0;padding:9px;width:100%}
+button{background:var(--red);border-color:var(--red);color:#fff;font:400 15px Anton,Impact,sans-serif;letter-spacing:.1em;text-transform:uppercase}button.g{background:transparent;border-color:var(--line);color:var(--tx)}button:disabled{opacity:.5}
+.r{display:flex;gap:8px;margin:6px 0}.r>*{flex:1}.s{flex:0 0 78px!important}.big{font:400 34px Anton,Impact,sans-serif}.m{color:var(--mut);font-size:13px}
+.b{height:12px;background:#0f0e0c;border:1px solid var(--line);margin:3px 0 10px}.b i{display:block;height:100%}
+.l{display:flex;justify-content:space-between;gap:8px}.it{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.it button{width:34px;padding:2px;background:none;border:0;color:var(--mut);font-size:16px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0b0a09;border-top:2px solid var(--br);padding:4px 4px calc(4px + env(safe-area-inset-bottom));gap:3px}nav button{background:none;border:0;color:var(--mut);font-size:14px;padding:10px 0}nav button.on{color:var(--br);border-bottom:3px solid var(--red)}
+.ch{display:flex;align-items:flex-end;gap:2px;height:100px;border-bottom:2px solid var(--line)}.ch i{flex:1;background:var(--red);min-height:2px}.ch i.z{background:var(--line)}.ch.sm{height:38px}.ch.sm i{background:var(--br)}
+ul.n{margin:0;padding:0;list-style:none}ul.n li{padding:7px 0 7px 14px;border-bottom:1px solid var(--line);position:relative}ul.n li:before{content:"";position:absolute;left:0;top:14px;width:7px;height:7px;background:var(--red)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:6px}.lg span:before{content:"";display:inline-block;width:10px;height:10px;background:var(--c);margin-right:5px}
+svg text{font-family:Oswald,sans-serif;fill:var(--tx);font-size:11px}
+.pl{padding:8px 0;border-bottom:1px solid var(--line)}.pl b{font:400 15px Anton,Impact,sans-serif;letter-spacing:.06em;color:var(--br)}
+</style></head><body>
+<header><h1>More<b>Plates</b>More<b>Weights</b></h1><div class="tag" id="tag">Mass · Proportion · Symmetry</div></header>
+<div id="app"></div><nav id="nav" hidden></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL="PASTE_YOUR_SUPABASE_URL", SUPABASE_ANON_KEY="PASTE_YOUR_SUPABASE_ANON_KEY";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=i=>document.getElementById(i);
+const K=["kcal","protein","carbs","fat","fiber","calcium","iron","potassium","magnesium","zinc","sodium"];
+const MN=[["Fiber","g","fiber"],["Calcium","mg","calcium"],["Iron","mg","iron"],["Potassium","mg","potassium"],["Magnesium","mg","magnesium"],["Zinc","mg","zinc"],["Sodium (limit)","mg","sodium"]];
+const FOOD={iron:"soya chunks, rajma, chole or dates",calcium:"milk, curd or paneer",potassium:"banana, curd or dal",magnesium:"peanuts, almonds or oats",zinc:"chicken, paneer or peanuts",fiber:"dal, rajma, oats or sabzi"};
+const TR=[["Weights",5],["Cardio / run",8],["Sports",6.5],["Walk",3.5]];
+const CREED=["Mass · Proportion · Symmetry","Stay hard.","Earn the plate.","Add weight. Add reps. Repeat.","Eat. Lift. Sleep. Again.","The bar doesn't care how you feel."];
+$("tag").textContent=CREED[new Date().getDate()%CREED.length];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const add=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return iso(d)};
+const mon=s=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
+let P={weight:72.2,height:180,age:21,surplus:500,activity:1.5},S=null,tab="today",day=iso(new Date()),ref=day,COACH="";
+const A=$("app");
+const tg=ex=>{const bmr=10*P.weight+6.25*P.height-5*P.age+5,base=bmr*P.activity,k=base+P.surplus+ex,pr=2*P.weight,f=.25*k/9;return{bmr,base,k,pr,f,c:(k-4*pr-9*f)/4,maint:base+ex}};
+const mt=(k,key)=>({fiber:14*k/1000,calcium:1000,iron:8,potassium:3400,magnesium:400,zinc:11,sodium:2300})[key];
+const bar=(n,v,t,c,u)=>{const p=t>0?Math.min(100,v/t*100):0;return`<div class="l"><span>${n}</span><span class="m">${Math.round(v*10)/10} / ${Math.round(t)} ${u} · ${Math.round(p)}%</span></div><div class="b"><i style="width:${p}%;background:${c}"></i></div>`};
+const sum=r=>{const s={};K.forEach(k=>s[k]=r.reduce((a,x)=>a+(x[k]||0),0));return s};
+const RD="#b3261e",BR="#b8892b",GR="#6b7a3a";
+async function all(q){let o=[],i=0;for(;;){const{data,error}=await q(i,i+999);if(error)throw error;o=o.concat(data);if(data.length<1000)break;i+=1000}return o}
+
+// ---------- muscle groups ----------
+const G=["Chest","Back","Shoulders","Biceps","Triceps","Quads","Hams/Glutes","Calves","Core"];
+const GC=["#b3261e","#b8892b","#d9ceb4","#6b7a3a","#5f7a8c","#8a4b2a","#7a3b57","#3f7f73","#8c8577"];
+function grp(x){const n=x.toLowerCase();
+ if(/calf/.test(n))return"Calves";
+ if(/leg curl|hamstring|romanian|rdl|stiff|good morning|glute|hip thrust|bridge/.test(n))return"Hams/Glutes";
+ if(/leg extension|squat|leg press|lunge|hack|step up/.test(n))return"Quads";
+ if(/crunch|plank|sit up|situp|leg raise|\bab\b|abs|twist|woodchop|core|hanging/.test(n))return"Core";
+ if(/bicep|curl|hammer|preacher/.test(n))return"Biceps";
+ if(/tricep|pushdown|skull|close grip|kickback|extension/.test(n))return"Triceps";
+ if(/dip/.test(n)&&!/chest/.test(n))return"Triceps";
+ if(/shoulder|overhead press|ohp|military|lateral raise|rear delt|face pull|arnold|upright|front raise|shrug/.test(n))return"Shoulders";
+ if(/bench|chest|fly|pec|push up|pushup|incline|decline|cable cross|dip/.test(n))return"Chest";
+ if(/row|pull|lat |pulldown|deadlift|back|chin|rack pull|hyperextension/.test(n))return"Back";
+ return"Other"}
+const e1=(w,r)=>r>=1&&r<=12&&w>0?w*(1+r/30):0;
+
+// ---------- auth ----------
+function authView(msg){$("nav").hidden=true;A.innerHTML=`<div class="card"><h2>Enter the gym</h2><input id="em" type="email" placeholder="Email" autocomplete="email"><div class="r"><input id="pw" type="password" placeholder="Password (6+ chars)" autocomplete="current-password"></div><div class="r"><button onclick="login()">Log in</button><button class="g" onclick="signup()">Sign up</button></div><div class="m">${msg||""}</div></div>`}
+async function login(){const{error}=await sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value});if(error)authView(esc(error.message));else init()}
+async function signup(){const{error}=await sb.auth.signUp({email:$("em").value,password:$("pw").value});authView(error?esc(error.message):"Account created. If Supabase asks for email confirmation, confirm it, then log in.")}
+async function init(){
+ const{data:{session}}=await sb.auth.getSession();if(!session)return authView();S=session;
+ const{data}=await sb.from("profile").select("*").maybeSingle();
+ if(data)P=data;else await sb.from("profile").insert({...P});
+ $("nav").hidden=false;go(tab)}
+function go(t){tab=t;$("nav").innerHTML=[["today","Log"],["week","Week"],["month","Month"],["iron","Iron"],["set","Setup"]].map(x=>`<button class="${t==x[0]?"on":""}" onclick="go('${x[0]}')">${x[1]}</button>`).join("");({today:todayView,week:()=>rep(7),month:()=>rep(30),iron:ironView,set:setView})[t]()}
+const notes=(t,l)=>`<div class="card"><h2>${t}</h2><ul class="n">${l.map(x=>`<li>${x}</li>`).join("")}</ul><button class="g" style="margin-top:10px" id="cb" onclick="coach()">Ask the AI coach</button><div class="m" id="co" style="white-space:pre-wrap;margin-top:8px"></div></div>`;
+async function coach(){const b=$("cb"),o=$("co");b.disabled=true;o.textContent="Coach is thinking…";
+ try{const r=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+S.access_token},body:JSON.stringify({mode:"coach",text:COACH})}),j=await r.json();if(!r.ok)throw new Error(j.error);o.textContent=j.text}catch(e){o.textContent=e.message||"Error"}b.disabled=false}
+
+// ---------- LOG (daily) ----------
+async function todayView(){
+ const[{data:m0},{data:w0},{data:ss0}]=await Promise.all([sb.from("meals").select("*").eq("day",day).order("id"),sb.from("workouts").select("*").eq("day",day).order("id"),sb.from("sets").select("*").eq("day",day).order("id")]);
+ const m=m0||[],w=w0||[],ss=ss0||[];
+ const s=sum(m),ex=w.reduce((a,x)=>a+x.kcal,0),T=tg(ex),left=T.k-s.kcal,ws=ss.filter(x=>x.set_type!="warmup");
+ const lows=MN.filter(x=>x[2]!="sodium"&&m.length&&s[x[2]]<.6*mt(T.k,x[2])).map(x=>x[2]);
+ const nt=[];
+ if(!m.length)nt.push("Nothing logged yet. Eat first, then log it. Progress runs on food.");
+ else{
+  if(left>150){const pl=Math.max(0,T.pr-s.protein);nt.push(`${Math.round(left)} kcal and ${Math.round(pl)} g protein still to go.`);
+   if(pl>20)nt.push(`Close the protein gap: ${Math.ceil(pl/24)} scoop(s) whey (24 g each) or ${Math.round(pl/.31)} g cooked chicken.`);
+   if(left>600)nt.push("Big gap left. A glass of milk with banana and peanut butter on toast is ~500 kcal.")}
+  else if(left<-250)nt.push(`${Math.round(-left)} kcal over target. One day is fine; keep it a rare one.`);
+  else nt.push("Calories on target. This is what a bulk looks like.");
+  if(lows.length)nt.push("Low so far: "+lows.map(k=>`${k} (${Math.round(s[k]/mt(T.k,k)*100)}%)`).join(", ")+". Fix with "+lows.map(k=>FOOD[k]).filter(Boolean)[0]+".");
+  if(s.sodium>2300)nt.push("Sodium is above 2300 mg. Ease off packaged and salty food.")}
+ if(!w.length&&!ws.length)nt.push("No training logged. Log it so tomorrow's numbers make sense. Rest days are allowed, skipped days are not a plan.");
+ COACH=`Day ${day}: ate ${Math.round(s.kcal)} of ${Math.round(T.k)} kcal; protein ${Math.round(s.protein)} of ${Math.round(T.pr)} g; carbs ${Math.round(s.carbs)} of ${Math.round(T.c)} g; fat ${Math.round(s.fat)} of ${Math.round(T.f)} g; low micros: ${lows.join(", ")||"none"}; trained: ${ws.length?ws.length+" sets":w.length?"yes":"no"}.`;
+ const byEx={};ws.forEach(x=>{(byEx[x.exercise]=byEx[x.exercise]||[]).push(x)});
+ A.innerHTML=`<div class="r"><button class="g s" onclick="day=add(day,-1);todayView()">‹</button><input type="date" value="${day}" onchange="day=this.value;todayView()"><button class="g s" onclick="day=add(day,1);todayView()">›</button></div>
+ <div class="card"><h2>The fuel</h2><div class="big">${Math.round(s.kcal)} <span class="m">/ ${Math.round(T.k)} kcal</span></div><div class="b"><i style="width:${Math.min(100,s.kcal/T.k*100)}%;background:${RD}"></i></div><div class="m">${left>=0?Math.round(left)+" kcal left":"Target reached (+"+Math.round(-left)+")"} · maintenance ${Math.round(T.maint)} + bulk ${P.surplus}</div></div>
+ <div class="card"><h2>Macros</h2>${bar("Protein",s.protein,T.pr,GR,"g")}${bar("Carbs",s.carbs,T.c,"#5f7a8c","g")}${bar("Fat",s.fat,T.f,BR,"g")}</div>
+ <div class="card"><h2>Log a meal</h2><textarea id="ai" rows="3" placeholder="e.g. 2 rotis with 300 g curd and 1 scoop whey"></textarea><button id="aib" style="margin-top:6px" onclick="analyse()">Calculate &amp; log</button><div class="m" id="ais"></div></div>
+ <div class="card"><h2>Food log</h2>${m.length?m.map(e=>`<div class="it"><span>${esc(e.name)}<br><span class="m">${Math.round(e.kcal)} kcal · P ${Math.round(e.protein)} C ${Math.round(e.carbs)} F ${Math.round(e.fat)}</span></span><button onclick="del('meals',${e.id})">✕</button></div>`).join(""):'<span class="m">Nothing logged yet.</span>'}</div>
+ <div class="card"><h2>The iron</h2>${ws.length?Object.keys(byEx).map(k=>{const b=byEx[k].reduce((a,x)=>x.weight_kg>a.weight_kg?x:a);return`<div class="it"><span>${esc(k)}</span><span class="m">${byEx[k].length} sets · top ${b.weight_kg}×${b.reps}</span></div>`}).join(""):'<span class="m">No Hevy sets for this day.</span>'}
+ <div class="r" style="margin-top:10px"><select id="tt">${TR.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join("")}</select><input id="tm" class="s" type="number" value="90"></div><button onclick="train()">Add training minutes</button>${w.map(x=>`<div class="it"><span>${esc(x.name)} ${x.minutes} min <span class="m">+${Math.round(x.kcal)} kcal</span></span><button onclick="del('workouts',${x.id})">✕</button></div>`).join("")}</div>
+ <div class="card"><h2>Micronutrients</h2>${MN.map(x=>bar(x[0],s[x[2]],mt(T.k,x[2]),x[2]=="sodium"?"#8c8577":GR,x[1])).join("")}<div class="m">AI estimates. Treat as approximate.</div></div>`+notes("Coach's notes",nt)}
+async function analyse(){
+ const t=$("ai").value.trim();if(!t)return;$("ais").textContent="Calculating…";$("aib").disabled=true;
+ try{const r=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+S.access_token},body:JSON.stringify({text:t})}),j=await r.json();
+  if(!r.ok)throw new Error(j.error||"Failed");if(!j.items.length)throw new Error("Couldn't read that, try rephrasing");
+  const{error}=await sb.from("meals").insert(j.items.map(x=>{const o={day,name:x.n};K.forEach((k,i)=>o[k]=x.v[i]);return o}));if(error)throw error;todayView()}
+ catch(e){$("ais").textContent=e.message||"Error";$("aib").disabled=false}}
+async function train(){const t=TR[$("tt").value],m=+$("tm").value||0;await sb.from("workouts").insert({day,name:t[0],minutes:m,kcal:(t[1]-1)*P.weight*m/60});todayView()}
+async function del(t,id){await sb.from(t).delete().eq("id",id);todayView()}
+
+// ---------- WEEK / MONTH ----------
+async function rep(n){
+ let from,to;
+ if(n==7){to=ref;from=add(to,-6)}else{const d=new Date(ref+"T12:00:00");from=iso(new Date(d.getFullYear(),d.getMonth(),1));to=iso(new Date(d.getFullYear(),d.getMonth()+1,0))}
+ const[m0,w0,ss0]=await Promise.all([all((a,b)=>sb.from("meals").select("*").gte("day",from).lte("day",to).order("id").range(a,b)),all((a,b)=>sb.from("workouts").select("*").gte("day",from).lte("day",to).order("id").range(a,b)),all((a,b)=>sb.from("sets").select("*").gte("day",from).lte("day",to).order("id").range(a,b))]);
+ const m=m0||[],w=w0||[],ss=ss0||[];
+ const days=[];for(let d=from;d<=to;d=add(d,1))days.push(d);
+ const rows=days.map(d=>{const mm=m.filter(x=>x.day==d),ww=w.filter(x=>x.day==d),ex=ww.reduce((a,x)=>a+x.kcal,0);return{d,n:mm.length,s:sum(mm),ex,T:tg(ex),tr:ww.length}});
+ const L=rows.filter(r=>r.n),N=L.length||1,avg=f=>L.reduce((a,r)=>a+f(r),0)/N;
+ const ak=avg(r=>r.s.kcal),at=avg(r=>r.T.k),am=avg(r=>r.T.maint),ap=avg(r=>r.s.protein),sur=ak-am;
+ const mx=Math.max(...rows.map(r=>Math.max(r.s.kcal,r.T.k)),1);
+ const ws=ss.filter(x=>x.set_type!="warmup"),sess=new Set(ss.map(x=>x.day)).size,wks=days.length/7;
+ const gs={};G.forEach(g=>gs[g]=0);ws.forEach(x=>{const g=grp(x.exercise);if(gs[g]!=null)gs[g]++});
+ const weak=G.filter(g=>gs[g]/wks<8);
+ const lows=MN.filter(x=>x[2]!="sodium"&&L.length&&avg(r=>r.s[x[2]])<.7*avg(r=>mt(r.T.k,x[2])));
+ const lo=P.weight*.0025,hi=P.weight*.005,nt=[];
+ if(L.length<days.length*.7)nt.push(`Only ${L.length} of ${days.length} days logged. A bulk you don't track is a guess. Log every day.`);
+ if(L.length){
+  if(sur<100)nt.push(`Surplus is only ${sur>=0?"+":""}${Math.round(sur)} kcal over maintenance. The scale won't move. Add ~300 kcal daily, for example milk, banana and peanut butter toast.`);
+  else if(sur>700)nt.push(`Surplus of +${Math.round(sur)} kcal is aggressive. Beyond ~500 most of it turns into fat. Trim a little.`);
+  else nt.push(`Surplus of +${Math.round(sur)} kcal is in the bulk zone. Weigh in weekly, same time. Aim for ${lo.toFixed(2)}–${hi.toFixed(2)} kg gain per week.`);
+  if(ak<at*.9)nt.push(`You average ${Math.round(at-ak)} kcal under target on logged days. Plan meals ahead, add a calorie-dense shake.`);
+  if(ap<1.6*P.weight)nt.push(`Protein averages ${Math.round(ap)} g (${(ap/P.weight).toFixed(1)} g/kg). Aim for ${Math.round(1.6*P.weight)}–${Math.round(2.2*P.weight)} g.`);
+  else nt.push(`Protein is solid at ${Math.round(ap)} g a day. Keep it there.`);
+  if(lows.length)nt.push("Lagging micros: "+lows.map(x=>`${x[0]} ${Math.round(avg(r=>r.s[x[2]])/avg(r=>mt(r.T.k,x[2]))*100)}%`).join(", ")+". Add "+lows.map(x=>FOOD[x[2]]).filter(Boolean).slice(0,2).join("; ")+".");
+  if(avg(r=>r.s.sodium)>2300)nt.push("Average sodium is above 2300 mg. Cut back on salty and packaged food.")}
+ if(!ss.length)nt.push("No Hevy data for this period. Import your CSV in the IRON tab to get training feedback.");
+ else{
+  if(sess<(n==7?4:16))nt.push(`Only ${sess} training days. Consistency builds size, so show up.`);else nt.push(`${sess} training days. Good, keep stacking them.`);
+  if(weak.length)nt.push(`Under-trained: ${weak.map(g=>`${g} (${(gs[g]/wks).toFixed(1)} sets/wk)`).join(", ")}. Aim for 10–16 hard sets per muscle per week.`)}
+ nt.push("Sleep 7–9 hours. Growth happens in bed, not in the gym.");
+ COACH=`${n==7?"Week":"Month"} ${from} to ${to}: logged ${L.length}/${days.length} days; avg ${Math.round(ak)} kcal vs target ${Math.round(at)}; surplus ${Math.round(sur)} vs maintenance; avg protein ${Math.round(ap)} g (weight ${P.weight} kg); lagging micros: ${lows.map(x=>x[0]).join(", ")||"none"}; training days ${sess}; weekly hard sets: ${G.map(g=>g+" "+(gs[g]/wks).toFixed(1)).join(", ")}.`;
+ const title=n==7?`${from} → ${to}`:new Date(from+"T12:00:00").toLocaleString("en",{month:"long",year:"numeric"});
+ A.innerHTML=`<div class="r"><button class="g s" onclick="shift(${n},-1)">‹</button><div class="big" style="font-size:19px;text-align:center;align-self:center">${title}</div><button class="g s" onclick="shift(${n},1)">›</button></div>
+ <div class="card"><h2>${n==7?"Weekly":"Monthly"} report</h2><div class="l"><span>Days logged</span><b>${L.length} / ${days.length}</b></div><div class="l"><span>Avg calories</span><b>${Math.round(ak)} / ${Math.round(at)} kcal</b></div><div class="l"><span>Avg surplus vs maintenance</span><b>${L.length?(sur>=0?"+":"")+Math.round(sur):"–"} kcal</b></div><div class="l"><span>Est. weight change from surplus</span><b>${L.length?(sur*L.length/7700).toFixed(2)+" kg":"–"}</b></div><div class="l"><span>Training days (Hevy)</span><b>${sess}</b></div></div>
+ <div class="card"><h2>Calories per day</h2><div class="ch">${rows.map(r=>`<i class="${r.n?"":"z"}" title="${r.d}" style="height:${Math.max(1,(r.n?r.s.kcal:r.T.k*.04)/mx*100)}%"></i>`).join("")}</div><div class="m">Grey = not logged. Avg target ${Math.round(at)} kcal.</div></div>
+ <div class="card"><h2>Average macros</h2>${bar("Protein",ap,avg(r=>r.T.pr),GR,"g")}${bar("Carbs",avg(r=>r.s.carbs),avg(r=>r.T.c),"#5f7a8c","g")}${bar("Fat",avg(r=>r.s.fat),avg(r=>r.T.f),BR,"g")}</div>
+ <div class="card"><h2>Average micronutrients</h2>${MN.map(x=>bar(x[0],avg(r=>r.s[x[2]]),avg(r=>mt(r.T.k,x[2])),x[2]=="sodium"?"#8c8577":GR,x[1])).join("")}</div>
+ <div class="card"><h2>Hard sets per week</h2>${G.map((g,i)=>bar(g,gs[g]/wks,12,GC[i],"sets")).join("")}</div>`+notes("Suggestions & improvements",nt)}
+function shift(n,d){if(n==7)ref=add(ref,7*d);else{const x=new Date(ref+"T12:00:00");x.setDate(1);x.setMonth(x.getMonth()+d);ref=iso(x)}rep(n)}
+
+// ---------- IRON (Hevy) ----------
+function csv(t){const R=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;r.push(f);f="";if(r.length>1||r[0]!=="")R.push(r);r=[]}else f+=c}if(f!==""||r.length){r.push(f);R.push(r)}return R}
+const MO={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function pd(s){let m=s.match(/(\d{1,2})\s+([A-Za-z]{3})\w*\s+(\d{4})/);if(m)return iso(new Date(+m[3],MO[m[2].toLowerCase()],+m[1],12));m=s.match(/(\d{4})-(\d{2})-(\d{2})/);return m?m[0]:null}
+async function importCsv(inp){
+ const f=inp.files[0];if(!f)return;const st=$("ims");st.textContent="Reading…";
+ try{const R=csv(await f.text()),h=R[0].map(x=>x.trim().toLowerCase()),ix=n=>h.indexOf(n);
+  const c={t:ix("title"),d:ix("start_time"),e:ix("exercise_title"),i:ix("set_index"),y:ix("set_type"),k:ix("weight_kg"),l:ix("weight_lbs"),r:ix("reps"),p:ix("rpe")};
+  if(c.e<0||c.d<0)throw new Error("This doesn't look like a Hevy workout export.");
+  const seen={},out=[];
+  R.slice(1).forEach(x=>{const day=pd(x[c.d]||"");if(!day)return;const reps=parseFloat(x[c.r]);let w=c.k>=0?parseFloat(x[c.k]):NaN;if(isNaN(w)&&c.l>=0)w=parseFloat(x[c.l])*.45359;if(isNaN(reps)&&isNaN(w))return;
+   const o={user_id:S.user.id,day,workout:(x[c.t]||"").slice(0,80),exercise:x[c.e],set_idx:parseInt(x[c.i])||0,set_type:c.y>=0?(x[c.y]||"normal"):"normal",weight_kg:Math.round((w||0)*100)/100,reps:reps||0,rpe:c.p>=0&&x[c.p]?parseFloat(x[c.p]):null};
+   const key=[o.day,o.workout,o.exercise,o.set_idx].join("|"),dup=(seen[key]=(seen[key]||0)+1);if(dup>1)o.set_idx+=1000+dup;out.push(o)});
+  if(!out.length)throw new Error("No strength sets found.");
+  for(let i=0;i<out.length;i+=400){st.textContent=`Saving ${Math.min(i+400,out.length)} / ${out.length}…`;const{error}=await sb.from("sets").upsert(out.slice(i,i+400),{onConflict:"user_id,day,workout,exercise,set_idx"});if(error)throw error}
+  ironView()}catch(e){st.textContent=e.message||"Import failed"}}
+function radar(v,tgt){const N=v.length,mx=Math.max(tgt*1.5,...v.map(x=>x.v)),pt=(i,f)=>[150+105*f*Math.sin(2*Math.PI*i/N),150-105*f*Math.cos(2*Math.PI*i/N)],pp=f=>v.map((_,i)=>pt(i,f).map(z=>z.toFixed(1)).join(",")).join(" ");
+ return`<svg viewBox="-35 5 370 300" width="100%">${[.25,.5,.75,1].map(f=>`<polygon points="${pp(f)}" fill="none" stroke="#3a352c" stroke-width="1.5"/>`).join("")}<polygon points="${pp(tgt/mx)}" fill="none" stroke="${BR}" stroke-width="2" stroke-dasharray="5 4"/>${v.map((_,i)=>`<line x1="150" y1="150" x2="${pt(i,1)[0]}" y2="${pt(i,1)[1]}" stroke="#3a352c"/>`).join("")}<polygon points="${v.map((x,i)=>pt(i,x.v/mx).map(z=>z.toFixed(1)).join(",")).join(" ")}" fill="${RD}" fill-opacity=".45" stroke="${RD}" stroke-width="3"/>${v.map((x,i)=>{const[a,b]=pt(i,1.17);return`<text x="${a}" y="${b+4}" text-anchor="${a<135?"end":a>165?"start":"middle"}">${x.n}</text>`}).join("")}</svg><div class="m">Dashed brass ring = ${tgt} hard sets per week (a solid target). Red shape = what you actually did.</div>`}
+function pie(p){const t=p.reduce((a,x)=>a+x.v,0)||1;let a=-Math.PI/2;const C=(r,an)=>[100+r*Math.cos(an),100+r*Math.sin(an)];
+ const sl=p.filter(x=>x.v>0).map(x=>{const b=a+x.v/t*2*Math.PI;if(x.v/t>.999)return`<circle cx="100" cy="100" r="90" fill="${x.c}"/>`;const[x1,y1]=C(90,a),[x2,y2]=C(90,b),d=`M100,100 L${x1.toFixed(1)},${y1.toFixed(1)} A90,90 0 ${b-a>Math.PI?1:0} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z`;a=b;return`<path d="${d}" fill="${x.c}" stroke="#121110" stroke-width="2"/>`}).join("");
+ return`<svg viewBox="0 0 200 200" width="70%" style="display:block;margin:auto">${sl}</svg><div class="lg">${p.filter(x=>x.v>0).map(x=>`<span style="--c:${x.c}">${x.n} ${Math.round(x.v/t*100)}%</span>`).join("")}</div>`}
+const EX={Push:[["Incline Barbell Bench",4,"6–8"],["Flat Dumbbell Bench",3,"8–10"],["Overhead Press",3,"6–8"],["Lateral Raise",4,"12–15"],["Triceps Pushdown",3,"10–12"],["Overhead Triceps Extension",3,"10–12"]],
+ Pull:[["Barbell Row",4,"6–8"],["Pull-up / Lat Pulldown",4,"8–10"],["Seated Cable Row",3,"10–12"],["Face Pull",3,"12–15"],["Barbell Curl",3,"8–10"],["Hammer Curl",3,"10–12"]],
+ Legs:[["Squat",4,"6–8"],["Romanian Deadlift",3,"8–10"],["Leg Press",3,"10–12"],["Leg Curl",3,"10–12"],["Standing Calf Raise",5,"10–15"],["Hanging Leg Raise",3,"10–15"]]};
+EX.Upper=[EX.Push[0],EX.Push[2],EX.Pull[0],EX.Pull[1],EX.Push[3],EX.Pull[4],EX.Push[4]];EX.Lower=EX.Legs;
+const SPL={3:["Push","Pull","Legs"],4:["Upper","Lower","Upper","Lower"],5:["Push","Pull","Legs","Upper","Lower"],6:["Push","Pull","Legs","Push","Pull","Legs"]};
+const ADD={Chest:"Incline DB Press",Back:"Chest-Supported Row",Shoulders:"Lateral Raise",Biceps:"Incline DB Curl",Triceps:"Rope Pushdown",Quads:"Leg Extension","Hams/Glutes":"Hip Thrust",Calves:"Seated Calf Raise",Core:"Cable Crunch"};
+async function ironView(){
+ const today=iso(new Date()),from=add(mon(today),-77),sets=await all((a,b)=>sb.from("sets").select("*").gte("day",from).order("id").range(a,b));
+ const imp=`<div class="card"><h2>Import from Hevy</h2><input type="file" accept=".csv,text/csv" onchange="importCsv(this)"><div class="m" id="ims">Hevy app: Profile → Settings → Export &amp; Import Data → Export Workouts (CSV). Re-importing is safe, nothing is duplicated.</div></div>`;
+ if(!sets.length){A.innerHTML=imp;return}
+ const ws=sets.filter(x=>x.set_type!="warmup"),w4=ws.filter(x=>x.day>=add(today,-27)),gs={};G.forEach(g=>gs[g]=0);w4.forEach(x=>{const g=grp(x.exercise);if(gs[g]!=null)gs[g]++});
+ const per=G.map(g=>({n:g,v:gs[g]/4}));
+ const push=per[0].v+per[2].v+per[4].v,pull=per[1].v+per[3].v,legs=per[5].v+per[6].v+per[7].v;
+ const weeks=[];for(let i=11;i>=0;i--)weeks.push(add(mon(today),-7*i));
+ const ton=weeks.map(w=>ws.filter(x=>mon(x.day)==w).reduce((a,x)=>a+x.weight_kg*x.reps,0)),ses=weeks.map(w=>new Set(sets.filter(x=>mon(x.day)==w).map(x=>x.day)).size);
+ const mxT=Math.max(...ton,1),cnt={};ws.forEach(x=>cnt[x.exercise]=(cnt[x.exercise]||0)+1);
+ const top=Object.keys(cnt).filter(k=>grp(k)!="Other"||cnt[k]>8).sort((a,b)=>cnt[b]-cnt[a]).slice(0,6);
+ const prs=[],lifts=top.map(ex=>{const r=ws.filter(x=>x.exercise==ex),wk=weeks.map(w=>Math.max(0,...r.filter(x=>mon(x.day)==w).map(x=>e1(x.weight_kg,x.reps)))),nz=wk.filter(x=>x>0),mxw=Math.max(...wk,1);
+  const lastDay=r.map(x=>x.day).sort().pop(),ls=r.filter(x=>x.day==lastDay),tp=ls.reduce((a,x)=>x.weight_kg>a.weight_kg?x:a),low=/squat|leg|deadlift|romanian|hip|calf/i.test(ex);
+  const nxt=tp.weight_kg==0?`add reps (last ${tp.reps})`:tp.reps>=10?`${tp.weight_kg+(low?5:2.5)} kg × 8`:`${tp.weight_kg} kg × ${tp.reps+1}`;
+  const rec=Math.max(0,...r.filter(x=>x.day>=add(today,-27)).map(x=>e1(x.weight_kg,x.reps))),old=Math.max(0,...r.filter(x=>x.day<add(today,-27)).map(x=>e1(x.weight_kg,x.reps)));if(old>0&&rec>old)prs.push(`${esc(ex)}: ${rec.toFixed(1)} kg est. 1RM (+${(rec-old).toFixed(1)})`);
+  const ch=nz.length>1?(nz[nz.length-1]/nz[0]-1)*100:0;
+  return`<div class="pl"><b>${esc(ex)}</b> <span class="m">${grp(ex)}</span><div class="ch sm">${wk.map(x=>`<i class="${x?"":"z"}" style="height:${Math.max(3,x/mxw*100)}%"></i>`).join("")}</div><div class="l m"><span>Est. 1RM ${nz.length?nz[0].toFixed(0)+" → "+nz[nz.length-1].toFixed(0)+" kg ("+(ch>=0?"+":"")+ch.toFixed(0)+"%)":"–"}</span><span>Next: <b style="color:var(--tx)">${nxt}</b></span></div></div>`}).join("");
+ const d=+localStorage.getItem("mpw_days")||6,order=G.map((g,i)=>[g,per[i].v]).sort((a,b)=>a[1]-b[1]).filter(x=>x[1]<12).slice(0,3);
+ const plan=SPL[d].map((n,i)=>`<div class="pl"><b>Day ${i+1} · ${n}</b><div class="m">${EX[n].map(e=>`${e[0]} ${e[1]}×${e[2]}`).join(" · ")}</div></div>`).join("")+(order.length?`<div class="pl"><b>Fix your weak spots</b><div class="m">${order.map(x=>`${x[0]} (${x[1].toFixed(1)} sets/wk now): add ${Math.min(6,Math.ceil(12-x[1]))} sets per week of ${ADD[x[0]]}`).join("<br>")}</div></div>`:"");
+ A.innerHTML=imp+`<div class="card"><h2>Muscle balance · last 4 weeks</h2>${radar(per,12)}</div>
+ <div class="card"><h2>Where your sets go</h2>${pie(per.map((x,i)=>({...x,c:GC[i]})))}<div class="m" style="margin-top:8px">Push ${push.toFixed(1)} · Pull ${pull.toFixed(1)} · Legs ${legs.toFixed(1)} sets/week. ${pull<push*.8?"Pull is behind push: add rows and curls. ":""}${legs<(push+pull)/3?"Legs are lagging. Do not skip leg day. ":""}</div></div>
+ <div class="card"><h2>Weekly tonnage · 12 weeks</h2><div class="ch">${ton.map(x=>`<i class="${x?"":"z"}" style="height:${Math.max(2,x/mxT*100)}%"></i>`).join("")}</div><div class="m">Last week ${Math.round(ton[11]/1000*10)/10} t · ${ses[11]} sessions. Avg ${(ses.reduce((a,b)=>a+b,0)/12).toFixed(1)} sessions/week.</div></div>
+ <div class="card"><h2>Progress on main lifts</h2>${lifts}<div class="m">Bars = best estimated 1RM per week (12 weeks).</div></div>
+ <div class="card"><h2>New PRs · last 4 weeks</h2>${prs.length?`<ul class="n">${prs.slice(0,6).map(x=>`<li>${x}</li>`).join("")}</ul>`:'<span class="m">No new estimated 1RM PRs yet. Progressive overload: add a rep or 2.5 kg each session.</span>'}</div>
+ <div class="card"><h2>Training plan</h2><select onchange="localStorage.setItem('mpw_days',this.value);ironView()">${[3,4,5,6].map(n=>`<option value="${n}" ${n==d?"selected":""}>${n} days a week</option>`).join("")}</select>${plan}<div class="m" style="margin-top:8px">Progression: hit the top of the rep range on every set, then add weight (2.5 kg upper body, 5 kg lower body) and start the range again. Deload a week every 6–8 weeks.</div></div>`}
+
+// ---------- SETUP ----------
+function setView(){A.innerHTML=`<div class="card"><h2>Profile & goal</h2>${[["weight","Weight kg"],["height","Height cm"],["age","Age"],["surplus","Bulk surplus kcal"],["activity","Baseline activity ×"]].map(x=>`<label class="m">${x[1]}<input id="p_${x[0]}" type="number" step="any" value="${P[x[0]]}"></label>`).join("")}<button style="margin-top:8px" onclick="saveP()">Save</button></div><div class="card"><button class="g" onclick="sb.auth.signOut().then(()=>authView())">Log out</button></div>`}
+async function saveP(){["weight","height","age","surplus","activity"].forEach(k=>P[k]=+$("p_"+k).value);await sb.from("profile").update(P).eq("user_id",S.user.id);go("today")}
+init();
+</script></body></html>
