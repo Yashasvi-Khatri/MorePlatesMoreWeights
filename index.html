@@ -163,7 +163,7 @@ const MO={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec
 function pd(s){let m=s.match(/(\d{1,2})\s+([A-Za-z]{3})\w*\s+(\d{4})/);if(m)return iso(new Date(+m[3],MO[m[2].toLowerCase()],+m[1],12));m=s.match(/(\d{4})-(\d{2})-(\d{2})/);return m?m[0]:null}
 async function importCsv(inp){
  const f=inp.files[0];if(!f)return;const st=$("ims");st.textContent="Reading…";
- try{const R=csv(await f.text()),h=R[0].map(x=>x.trim().toLowerCase()),ix=n=>h.indexOf(n);
+ try{const R=csv((await f.text()).replace(/^﻿/,"")),h=R[0].map(x=>x.trim().toLowerCase()),ix=n=>h.indexOf(n);
   const c={t:ix("title"),d:ix("start_time"),e:ix("exercise_title"),i:ix("set_index"),y:ix("set_type"),k:ix("weight_kg"),l:ix("weight_lbs"),r:ix("reps"),p:ix("rpe")};
   if(c.e<0||c.d<0)throw new Error("This doesn't look like a Hevy workout export.");
   const seen={},out=[];
