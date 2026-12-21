@@ -35,20 +35,18 @@ svg text{font-family:Oswald,sans-serif;fill:var(--tx);font-size:11px}
 .reel.l{left:calc(50% - 674px)}.reel.r{left:calc(50% + 330px)}
 .strip{border:4px solid var(--br);background:#000;overflow:hidden}
 .spk{height:18px;background:repeating-linear-gradient(90deg,#0b0a09 0 18px,rgba(239,230,210,.85) 18px 30px,#0b0a09 30px 48px)}
-.frames{display:flex;height:580px;animation:feed 22s linear infinite}
-.reel.r .frames{animation-duration:26s;animation-direction:reverse}
-.frames img{height:100%;width:auto;flex:0 0 auto;border-right:4px solid #000}
-.reel figcaption{font:400 12px Anton,Impact,sans-serif;letter-spacing:.12em;color:var(--mut);margin-top:6px;text-transform:uppercase}
-@keyframes feed{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.frames{height:580px;overflow:hidden}
+.track{display:flex;height:100%;will-change:transform}
+.track img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;background:#000}
 @keyframes flick{0%,100%{opacity:1}50%{opacity:.96}}
 .strip{animation:flick 4s steps(2) infinite}
 @media (max-width:1347px){.reel{display:none}}
-@media (prefers-reduced-motion:reduce){.frames,.strip{animation:none}}
+@media (prefers-reduced-motion:reduce){.frames,.strip{animation:none}.track{transition:none!important}}
 .pl{padding:8px 0;border-bottom:1px solid var(--line)}.pl b{font:400 15px Anton,Impact,sans-serif;letter-spacing:.06em;color:var(--br)}
 </style></head><body>
 <header><h1>More<b>Plates</b>More<b>Weights</b></h1><div class="tagline"><span class="fx l">💪</span><span>WE ARE GONNA MAKE IT</span><span class="fx r">💪</span></div><div class="tag" id="modeTag"></div><img id="av" hidden style="width:44px;height:44px;object-fit:cover;border:2px solid var(--br);display:block;margin:8px auto 0"></header>
-<div class="reel l"><div class="strip"><div class="spk"></div><div class="frames"><img src="/posters/reel/arnold.jpg" alt="Arnold Schwarzenegger" loading="lazy"><img src="/posters/reel/arnold71.jpg" alt="Arnold Schwarzenegger 1971" loading="lazy"><img src="/posters/reel/pumpiron.jpg" alt="Arnold Schwarzenegger filming Pumping Iron" loading="lazy"><img src="/posters/reel/zane.jpg" alt="Frank Zane" loading="lazy"><img src="/posters/reel/ferrigno1.jpg" alt="Lou Ferrigno" loading="lazy"><img src="/posters/reel/arnold.jpg" alt="" loading="lazy"><img src="/posters/reel/arnold71.jpg" alt="" loading="lazy"><img src="/posters/reel/pumpiron.jpg" alt="" loading="lazy"><img src="/posters/reel/zane.jpg" alt="" loading="lazy"><img src="/posters/reel/ferrigno1.jpg" alt="" loading="lazy"></div><div class="spk"></div></div><figcaption>Reel 01 · Golden &amp; silver era · PD / CC</figcaption></div>
-<div class="reel r"><div class="strip"><div class="spk"></div><div class="frames"><img src="/posters/reel/stallone1.jpg" alt="Sylvester Stallone" loading="lazy" onerror="this.remove()"><img src="/posters/reel/stallone2.jpg" alt="Sylvester Stallone" loading="lazy" onerror="this.remove()"><img src="/posters/reel/stallone3.jpg" alt="Sylvester Stallone" loading="lazy" onerror="this.remove()"><img src="/posters/reel/stallone4.jpg" alt="Sylvester Stallone" loading="lazy" onerror="this.remove()"><img src="/posters/reel/mentzer.jpg" alt="Mike Mentzer" loading="lazy"><img src="/posters/reel/ferrigno2.jpg" alt="Lou Ferrigno" loading="lazy"><img src="/posters/reel/stallone1.jpg" alt="" loading="lazy" onerror="this.remove()"><img src="/posters/reel/stallone2.jpg" alt="" loading="lazy" onerror="this.remove()"><img src="/posters/reel/stallone3.jpg" alt="" loading="lazy" onerror="this.remove()"><img src="/posters/reel/stallone4.jpg" alt="" loading="lazy" onerror="this.remove()"><img src="/posters/reel/mentzer.jpg" alt="" loading="lazy"><img src="/posters/reel/ferrigno2.jpg" alt="" loading="lazy"></div><div class="spk"></div></div><figcaption>Reel 02 · Golden &amp; silver era · PD / CC / CC0</figcaption></div>
+<div class="reel l"><div class="strip"><div class="spk"></div><div class="frames"><div class="track"><img src="/posters/reel/arnold.jpg" alt="Arnold Schwarzenegger" loading="lazy"><img src="/posters/reel/arnold71.jpg" alt="Arnold Schwarzenegger 1971" loading="lazy"><img src="/posters/reel/pumpiron.jpg" alt="Arnold Schwarzenegger filming Pumping Iron" loading="lazy"><img src="/posters/reel/zane.jpg" alt="Frank Zane" loading="lazy"><img src="/posters/reel/ferrigno1.jpg" alt="Lou Ferrigno" loading="lazy"><img src="/posters/reel/mentzer.jpg" alt="Mike Mentzer" loading="lazy"><img src="/posters/reel/ferrigno2.jpg" alt="Lou Ferrigno" loading="lazy"></div></div><div class="spk"></div></div></div>
+<div class="reel r"><div class="strip"><div class="spk"></div><div class="frames"><div class="track"><img src="/posters/reel/stallone1.jpg" alt="Sylvester Stallone" loading="lazy" onerror="this.remove()"><img src="/posters/reel/stallone2.jpg" alt="Sylvester Stallone" loading="lazy" onerror="this.remove()"><img src="/posters/reel/stallone3.jpg" alt="Sylvester Stallone" loading="lazy" onerror="this.remove()"><img src="/posters/reel/stallone4.jpg" alt="Sylvester Stallone" loading="lazy" onerror="this.remove()"><img src="/posters/reel/zane.jpg" alt="Frank Zane" loading="lazy"><img src="/posters/reel/pumpiron.jpg" alt="Arnold Schwarzenegger filming Pumping Iron" loading="lazy"><img src="/posters/reel/mentzer.jpg" alt="Mike Mentzer" loading="lazy"><img src="/posters/reel/arnold.jpg" alt="Arnold Schwarzenegger" loading="lazy"><img src="/posters/reel/ferrigno2.jpg" alt="Lou Ferrigno" loading="lazy"><img src="/posters/reel/arnold71.jpg" alt="Arnold Schwarzenegger 1971" loading="lazy"><img src="/posters/reel/ferrigno1.jpg" alt="Lou Ferrigno" loading="lazy"></div></div><div class="spk"></div></div></div>
 <div id="app"></div><nav id="nav" hidden></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -296,5 +294,13 @@ function zipStore(files){const enc=new TextEncoder(),chunks=[],cd=[];let off=0;
 function dlDoc(){if(!RPT)return;const paras=RPT.lines.map(l=>`<w:p><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">${esc(l)}</w:t></w:r></w:p>`).join("");
  const files={"[Content_Types].xml":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`,"_rels/.rels":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,"word/document.xml":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paras}<w:sectPr/></w:body></w:document>`};
  const b=zipStore(files);save(new Blob([b],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),RPT.file+".docx")}
+addEventListener("load",()=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ document.querySelectorAll(".reel .frames").forEach(box=>{const tr=box.querySelector(".track");const n=tr.children.length;if(n<2)return;
+  const rev=box.closest(".reel").classList.contains("r");let i=rev?n-1:0,w=()=>box.clientWidth;
+  tr.style.transition="none";tr.style.transform=`translateX(${-i*w()}px)`;void tr.offsetWidth;
+  tr.style.transition="transform .9s cubic-bezier(.5,0,.3,1)";
+  setInterval(()=>{let j=i+(rev?-1:1);
+   if(j<0||j>=n){tr.style.transition="none";j=rev?n-1:0;tr.style.transform=`translateX(${-j*w()}px)`;void tr.offsetWidth;tr.style.transition="transform .9s cubic-bezier(.5,0,.3,1)";i=j;return}
+   i=j;tr.style.transform=`translateX(${-i*w()}px)`},3400)})});
 init();
 </script></body></html>
