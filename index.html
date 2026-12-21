@@ -31,16 +31,24 @@ svg text{font-family:Oswald,sans-serif;fill:var(--tx);font-size:11px}
 @keyframes fxl{0%,100%{transform:scale(1)}10%{transform:scale(1.22)}20%{transform:scale(1)}}
 @keyframes fxr{0%,100%{transform:scaleX(-1) scale(1)}10%{transform:scaleX(-1) scale(1.22)}20%{transform:scaleX(-1) scale(1)}}
 @media (prefers-reduced-motion:reduce){.tagline .fx{animation:none}.tagline .fx.r{transform:scaleX(-1)}}
-.poster{position:fixed;top:50%;transform:translateY(-50%);width:150px;margin:0;pointer-events:none;z-index:0;text-align:center}
-.poster img{width:100%;display:block;border:2px solid var(--br)}
-.poster figcaption{font:400 9px Anton,Impact,sans-serif;letter-spacing:.12em;color:var(--mut);margin-top:4px;text-transform:uppercase}
-.poster.l{left:calc(50% - 490px)}.poster.r{left:calc(50% + 340px)}
-@media (max-width:999px){.poster{display:none}}
+.reel{position:fixed;top:50%;transform:translateY(-50%);width:172px;margin:0;pointer-events:none;z-index:0;text-align:center}
+.reel.l{left:calc(50% - 482px)}.reel.r{left:calc(50% + 310px)}
+.strip{border:3px solid var(--br);background:#000;overflow:hidden}
+.spk{height:9px;background:repeating-linear-gradient(90deg,#0b0a09 0 9px,rgba(239,230,210,.85) 9px 15px,#0b0a09 15px 24px)}
+.frames{display:flex;height:290px;animation:feed 42s linear infinite}
+.reel.r .frames{animation-duration:47s;animation-direction:reverse}
+.frames img{height:100%;width:auto;flex:0 0 auto;border-right:2px solid #000}
+.reel figcaption{font:400 9px Anton,Impact,sans-serif;letter-spacing:.12em;color:var(--mut);margin-top:4px;text-transform:uppercase}
+@keyframes feed{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes flick{0%,100%{opacity:1}50%{opacity:.96}}
+.strip{animation:flick 4s steps(2) infinite}
+@media (max-width:999px){.reel{display:none}}
+@media (prefers-reduced-motion:reduce){.frames,.strip{animation:none}}
 .pl{padding:8px 0;border-bottom:1px solid var(--line)}.pl b{font:400 15px Anton,Impact,sans-serif;letter-spacing:.06em;color:var(--br)}
 </style></head><body>
 <header><h1>More<b>Plates</b>More<b>Weights</b></h1><div class="tagline"><span class="fx l">💪</span><span>WE ARE GONNA MAKE IT</span><span class="fx r">💪</span></div><div class="tag" id="modeTag"></div><img id="av" hidden style="width:44px;height:44px;object-fit:cover;border:2px solid var(--br);display:block;margin:8px auto 0"></header>
-<figure class="poster l"><img src="/posters/arnold.jpg" alt="Arnold Schwarzenegger" loading="lazy"><figcaption>Arnold S. · Public domain</figcaption></figure>
-<figure class="poster r"><img src="/posters/zane.jpg" alt="Frank Zane" loading="lazy"><figcaption>Frank Zane · CC BY-SA 4.0</figcaption></figure>
+<div class="reel l"><div class="strip"><div class="spk"></div><div class="frames"><img src="/posters/reel/arnold.jpg" alt="Arnold Schwarzenegger" loading="lazy"><img src="/posters/reel/arnold71.jpg" alt="Arnold Schwarzenegger 1971" loading="lazy"><img src="/posters/reel/pumpiron.jpg" alt="Arnold Schwarzenegger filming Pumping Iron" loading="lazy"><img src="/posters/reel/zane.jpg" alt="Frank Zane" loading="lazy"><img src="/posters/reel/ferrigno1.jpg" alt="Lou Ferrigno" loading="lazy"><img src="/posters/reel/arnold.jpg" alt="" loading="lazy"><img src="/posters/reel/arnold71.jpg" alt="" loading="lazy"><img src="/posters/reel/pumpiron.jpg" alt="" loading="lazy"><img src="/posters/reel/zane.jpg" alt="" loading="lazy"><img src="/posters/reel/ferrigno1.jpg" alt="" loading="lazy"></div><div class="spk"></div></div><figcaption>Reel 01 · Golden &amp; silver era · PD / CC</figcaption></div>
+<div class="reel r"><div class="strip"><div class="spk"></div><div class="frames"><img src="/posters/reel/stallone1.jpg" alt="Sylvester Stallone" loading="lazy" onerror="this.remove()"><img src="/posters/reel/stallone2.jpg" alt="Sylvester Stallone" loading="lazy" onerror="this.remove()"><img src="/posters/reel/stallone3.jpg" alt="Sylvester Stallone" loading="lazy" onerror="this.remove()"><img src="/posters/reel/stallone4.jpg" alt="Sylvester Stallone" loading="lazy" onerror="this.remove()"><img src="/posters/reel/mentzer.jpg" alt="Mike Mentzer" loading="lazy"><img src="/posters/reel/ferrigno2.jpg" alt="Lou Ferrigno" loading="lazy"><img src="/posters/reel/stallone1.jpg" alt="" loading="lazy" onerror="this.remove()"><img src="/posters/reel/stallone2.jpg" alt="" loading="lazy" onerror="this.remove()"><img src="/posters/reel/stallone3.jpg" alt="" loading="lazy" onerror="this.remove()"><img src="/posters/reel/stallone4.jpg" alt="" loading="lazy" onerror="this.remove()"><img src="/posters/reel/mentzer.jpg" alt="" loading="lazy"><img src="/posters/reel/ferrigno2.jpg" alt="" loading="lazy"></div><div class="spk"></div></div><figcaption>Reel 02 · Golden &amp; silver era · PD / CC / CC0</figcaption></div>
 <div id="app"></div><nav id="nav" hidden></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
