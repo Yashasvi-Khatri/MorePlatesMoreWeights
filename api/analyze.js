@@ -2,7 +2,7 @@
 const PROMPT = `You are a nutrition database for an Indian user. Split the meal into items. For each item estimate the TOTAL nutrition for the whole quantity eaten, using standard Indian/USDA values; assume typical Indian home preparation when unspecified (full-cream milk, home-style roti, etc).
 Return ONLY a JSON array of {"n": short name with quantity, "v": [kcal, protein_g, carbs_g, fat_g, fiber_g, calcium_mg, iron_mg, potassium_mg, magnesium_mg, zinc_mg, sodium_mg]} with exactly 11 numbers in v.
 Meal: `;
-const COACH = `You are a blunt, old-school bodybuilding coach (golden-era mindset, evidence-based) advising a 21-year-old Indian male who is bulking. From the stats below give 5 short, specific, actionable suggestions, using Indian foods where relevant (roti, dal, curd, paneer, milk, chicken, whey, soya, banana, peanuts). Plain text, one suggestion per line starting with "- ", no markdown, under 130 words.
+const coachPrompt = g => `You are a blunt, old-school bodybuilding coach (golden-era mindset, evidence-based) advising a 21-year-old Indian male who is ${g == "cut" ? "cutting — in a calorie deficit, keeping protein high and lifting heavy" : g == "maintain" ? "maintaining his weight — holding steady with high protein" : "bulking — adding size"}. From the stats below give 5 short, specific, actionable suggestions, using Indian foods where relevant (roti, dal, curd, paneer, milk, chicken, whey, soya, banana, peanuts). Plain text, one suggestion per line starting with "- ", no markdown, under 130 words.
 Stats: `;
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).end();
@@ -17,7 +17,7 @@ module.exports = async (req, res) => {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-      body: JSON.stringify({ contents: [{ parts: [{ text: (coach ? COACH : PROMPT) + text }] }], generationConfig: coach ? { temperature: 0.7 } : { responseMimeType: "application/json", temperature: 0.2 } }),
+      body: JSON.stringify({ contents: [{ parts: [{ text: (coach ? coachPrompt((text.match(/goal (bulk|cut|maintain)/) || [])[1] || "bulk") : PROMPT) + text }] }], generationConfig: coach ? { temperature: 0.7 } : { responseMimeType: "application/json", temperature: 0.2 } }),
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || "Gemini error" });
