@@ -31,13 +31,16 @@ svg text{font-family:Oswald,sans-serif;fill:var(--tx);font-size:11px}
 @keyframes fxl{0%,100%{transform:scale(1)}10%{transform:scale(1.22)}20%{transform:scale(1)}}
 @keyframes fxr{0%,100%{transform:scaleX(-1) scale(1)}10%{transform:scaleX(-1) scale(1.22)}20%{transform:scaleX(-1) scale(1)}}
 @media (prefers-reduced-motion:reduce){.tagline .fx{animation:none}.tagline .fx.r{transform:scaleX(-1)}}
-.spr{position:fixed;top:50%;transform:translateY(-50%);width:192px;height:240px;image-rendering:pixelated;pointer-events:none;z-index:0}
-.spr.l{left:calc(50% - 500px)}.spr.r{left:calc(50% + 308px)}
-@media (max-width:999px){.spr{display:none}}
+.poster{position:fixed;top:50%;transform:translateY(-50%);width:150px;margin:0;pointer-events:none;z-index:0;text-align:center}
+.poster img{width:100%;display:block;border:2px solid var(--br)}
+.poster figcaption{font:400 9px Anton,Impact,sans-serif;letter-spacing:.12em;color:var(--mut);margin-top:4px;text-transform:uppercase}
+.poster.l{left:calc(50% - 490px)}.poster.r{left:calc(50% + 340px)}
+@media (max-width:999px){.poster{display:none}}
 .pl{padding:8px 0;border-bottom:1px solid var(--line)}.pl b{font:400 15px Anton,Impact,sans-serif;letter-spacing:.06em;color:var(--br)}
 </style></head><body>
 <header><h1>More<b>Plates</b>More<b>Weights</b></h1><div class="tagline"><span class="fx l">💪</span><span>WE ARE GONNA MAKE IT</span><span class="fx r">💪</span></div><div class="tag" id="modeTag"></div><img id="av" hidden style="width:44px;height:44px;object-fit:cover;border:2px solid var(--br);display:block;margin:8px auto 0"></header>
-<canvas class="spr l" id="spl" width="192" height="240" aria-hidden="true"></canvas><canvas class="spr r" id="spr" width="192" height="240" aria-hidden="true"></canvas>
+<figure class="poster l"><img src="/posters/arnold.jpg" alt="Arnold Schwarzenegger" loading="lazy"><figcaption>Arnold S. · Public domain</figcaption></figure>
+<figure class="poster r"><img src="/posters/zane.jpg" alt="Frank Zane" loading="lazy"><figcaption>Frank Zane · CC BY-SA 4.0</figcaption></figure>
 <div id="app"></div><nav id="nav" hidden></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -285,22 +288,5 @@ function zipStore(files){const enc=new TextEncoder(),chunks=[],cd=[];let off=0;
 function dlDoc(){if(!RPT)return;const paras=RPT.lines.map(l=>`<w:p><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">${esc(l)}</w:t></w:r></w:p>`).join("");
  const files={"[Content_Types].xml":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`,"_rels/.rels":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,"word/document.xml":`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paras}<w:sectPr/></w:body></w:document>`};
  const b=zipStore(files);save(new Blob([b],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),RPT.file+".docx")}
-// ---------- pixel bodybuilders (wide screens only) ----------
-const PX={K:"#17140f",S:"#d9a066",s:"#a5713f",R:"#b3261e",B:"#b8892b",W:"#efe6d2"};
-const FR=[
-// 0: front double biceps (peak)
-[".........KKKK...........",".......KKSSSSKK.........","......KSSSSSSSSK........","......KSKSSSSKSK........","......KSSSSSSSSK........",".......KKSSSSKK.........","........KSSSSK..........",".....KKSSSSSSSSKK.......","KSSKKKSSSSSSSSSSKKK.KSSK","KSSKKKKKSSSSSSSSKKKKKSSK","KSSKKSSKSSSSSSSSKSSKKSSK","KSSKKSSKSSSSSSSSKSSKKSSK","KSSSSSSSSSSSSSSSSSSSSSSK","KSSSSSSSSSSSSSSSSSSKSSSK","SSSKSSSSSSSSsSSsSK..KSSS","S..KSSSSSSSSSSSSK......S","...KSSRRRRRRRRSSK.......","...KSSRRRRRRRRSSK.......","...KSSRRRRRRRRSSK.......","...KSSRRRRRRRRSSK.......","...KSSRRRRRRRRSSK.......","...KSSRRRRRRRRSSK.......","....KKBBBBBBBBKK........","....KSSSSSSSSSSK........","....KSKSSSSSSKSK........","....KSK.SSSS.KSK........","....KSK.SSSS.KSK........","....KSK.SSSS.KSK........","....KSSK..KSSK..........","....KKKK..KKKK.........."],
-// 1: front flex, fists at chest
-[".........KKKK...........",".......KKSSSSKK.........","......KSSSSSSSSK........","......KSKSSSSKSK........","......KSSSSSSSSK........",".......KKSSSSKK.........","........KSSSSK..........",".....KKSSSSSSSSKK.......","...KKKSSSSSSSSSSKKK.....","..KSSSSSSSSSSSSSSSSK....","KSSKSSSSSSSSSSSSSSSSKSSK","KSSKSKKKKSSSSSSKKKKKKSSK","KSSKSKSSKSSSSSSKSSKSKSSK","KSSKSKSSKSSSSSSKSSKSKSSK","KSSSSKSSKSSSsSSKSSKSSSSK","KSSSSSSSSSSSSSSSK...SSSK","KSSKSSRRRRRRRRSSK...KSSK","SSSKSSRRRRRRRRSSK...KSSS","S..KSSRRRRRRRRSSK......S","...KSSRRRRRRRRSSK.......","...KSSRRRRRRRRSSK.......","...KSSRRRRRRRRSSK.......","....KKBBBBBBBBKK........","....KSSSSSSSSSSK........","....KSKSSSSSSKSK........","....KSK.SSSS.KSK........","....KSK.SSSS.KSK........","....KSK.SSSS.KSK........","....KSSK..KSSK..........","....KKKK..KKKK.........."],
-// 2: lat spread (arms out)
-[".........KKKK...........",".......KKSSSSKK.........","......KSSSSSSSSK........","......KSKSSSSKSK........","......KSSSSSSSSK........",".......KKSSSSKK.........","........KSSSSK..........",".....KKSSSSSSSSKK.......","...KKKSSSSSSSSSSKKK.....","..KSSSSSSSSSSSSSSSSK....","KKKKKKKKKSSSSSSKKKKKKKKK","KSSSSSSSKSSSSSSKSSSSSSSK","KKKKKKKKKSSSSSSKKKKKKKKK","..KSSSSSSSSSSSSSSSSK....","..KsSSSSSSSSsSSsSK......","...KSSSSSSSSSSSSK.......","...KSSRRRRRRRRSSK.......","...KSSRRRRRRRRSSK.......","...KSSRRRRRRRRSSK.......","...KSSRRRRRRRRSSK.......","...KSSRRRRRRRRSSK.......","...KSSRRRRRRRRSSK.......","....KKBBBBBBBBKK........","....KSSSSSSSSSSK........","....KSKSSSSSSKSK........","....KSK.SSSS.KSK........","....KSK.SSSS.KSK........","....KSK.SSSS.KSK........","....KSSK..KSSK..........","....KKKK..KKKK.........."],
-// 3: idle, arms relaxed
-[".........KKKK...........",".......KKSSSSKK.........","......KSSSSSSSSK........","......KSKSSSSKSK........","......KSSSSSSSSK........",".......KKSSSSKK.........","........KSSSSK..........",".....KKSSSSSSSSKK.......","...KKKSSSSSSSSSSKKK.....","..KSSSSSSSSSSSSSSSSK....","KSSKSSSSSSSSSSSSSSSSKSSK","KSSKSSSSSSSSSSSSSsSKKSSK","KSSKSSSSSSSSSSSSSSSSKSSK","KSSKSSSSSSSSSSSSSSSKKSSK","KSSKSSSSSSSSsSSsSK..KSSK","KSSKSSSSSSSSSSSSK...KSSK","KSSKSSRRRRRRRRSSK...KSSK","KSSKSSRRRRRRRRSSK...KSSK","KSSKSSRRRRRRRRSSK...KSSK","KSSKSSRRRRRRRRSSK...KSSK","KSSKSSRRRRRRRRSSK...KSSK","KSSKSSRRRRRRRRSSK...KSSK","SSSKKKBBBBBBBBKK....KSSS","SS..KSSSSSSSSSSK......SS",".SS.KSKSSSSSSKSK.....SS.","..KKKKK.SSSS.KSK..KKKK..","..KSSSK.SSSS.KSK..SSSK..","..KSSSK.SSSS.KSK..SSSK..","....KSSK..KSSK..........","....KKKK..KKKK.........."]];
-const FRM=FR.map(f=>{const w=Math.max(...f.map(r=>r.length));return f.map(r=>{const p=w-r.length,l=p>>1;return (".".repeat(l)+r+".".repeat(p-l)).split("")})});
-function sprDraw(cv,fi,flip){const f=FRM[fi],w=f[0].length,h=f.length,c=cv.getContext("2d");c.clearRect(0,0,cv.width,cv.height);c.save();if(flip){c.translate(cv.width,0);c.scale(-1,1)}for(let y=0;y<h;y++)for(let x=0;x<w;x++){const col=PX[f[y][x]];if(col){c.fillStyle=col;c.fillRect(x*8,y*8,8,8)}}c.restore()}
-function sprRun(cv,flip,order,durs){if(matchMedia("(prefers-reduced-motion: reduce)").matches){sprDraw(cv,order[0],flip);return}let i=0,t0=performance.now();
- (function loop(t){if(document.hidden){t0=t;requestAnimationFrame(loop);return}if(t-t0>=durs[i%durs.length]){i++;t0=t;sprDraw(cv,order[i%order.length],flip)}requestAnimationFrame(loop)})(t0)}
-sprRun($("spl"),false,[0,2,1,3,0,1],[420,420,420,950,420,650]);
-sprRun($("spr"),true,[3,1,2,0,3,2],[500,500,420,950,500,650]);
 init();
 </script></body></html>
