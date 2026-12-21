@@ -301,6 +301,6 @@ addEventListener("load",()=>{if(matchMedia("(prefers-reduced-motion: reduce)").m
   tr.style.transition="transform .9s cubic-bezier(.5,0,.3,1)";
   setInterval(()=>{let j=i+(rev?-1:1);
    if(j<0||j>=n){tr.style.transition="none";j=rev?n-1:0;tr.style.transform=`translateX(${-j*w()}px)`;void tr.offsetWidth;tr.style.transition="transform .9s cubic-bezier(.5,0,.3,1)";i=j;return}
-   i=j;tr.style.transform=`translateX(${-i*w()}px)`},3400)})});
+   i=j;tr.style.transform=`translateX(${-i*w()}px)`},6500)})});
 init();
 </script></body></html>
