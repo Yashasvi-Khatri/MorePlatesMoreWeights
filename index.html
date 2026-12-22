@@ -109,6 +109,7 @@ async function todayView(){
  const[{data:m0},{data:w0},{data:ss0},{data:sp0}]=await Promise.all([sb.from("meals").select("*").eq("day",day).order("id"),sb.from("workouts").select("*").eq("day",day).order("id"),sb.from("sets").select("*").eq("day",day).order("id"),sb.from("supps").select("*").eq("day",day).maybeSingle()]);
  const m=m0||[],w=w0||[],ss=ss0||[];SP=sp0||null;const WT=Math.max(4000,Math.round(P.weight*40));
  const s=sum(m),ex=w.reduce((a,x)=>a+x.kcal,0),T=tg(ex),left=T.k-s.kcal,ws=ss.filter(x=>x.set_type!="warmup");
+ if(SP&&SP.fishoil){s.vitd+=2000;s.vitk+=100;s.vite+=15}
  const lows=MN.filter(x=>x[2]!="sodium"&&m.length&&s[x[2]]<.6*mt(T.k,x[2])).map(x=>x[2]);
  const nt=[];
  if(!m.length)nt.push("Nothing logged yet. Eat first, then log it. Progress runs on food.");
@@ -136,7 +137,7 @@ async function todayView(){
  <div class="r" style="margin-top:10px"><select id="tt">${TR.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join("")}</select><input id="tm" class="s" type="number" value="90"></div><button onclick="train()">Add training minutes</button>${w.map(x=>`<div class="it"><span>${esc(x.name)} ${x.minutes} min <span class="m">+${Math.round(x.kcal)} kcal</span></span>${x.photo?`<a href="${x.photo}" target="_blank" rel="noopener"><img src="${x.photo}" style="width:36px;height:36px;object-fit:cover;border:1px solid var(--line);display:block"></a>`:`<button class="g" style="width:36px;padding:4px" title="Add photo" onclick="wpick(${x.id})">+</button>`}<button onclick="del('workouts',${x.id})">✕</button></div>`).join("")}</div>
  <div class="card"><h2>Water &amp; supps</h2><div class="it"><span>Water · ${(((SP&&SP.water)||0)/1000).toFixed(1)} / ${(WT/1000).toFixed(1)} L <span class="m">(${P.weight} kg × 40 ml, min 4 L)</span></span><span><button class="g" style="width:56px;height:44px;padding:4px;font-size:22px" onclick="modWater(-250)">−</button> <button class="g" style="width:56px;height:44px;padding:4px;font-size:22px" onclick="modWater(250)">+</button></span></div><div class="it"><span>Caffeine · ${((SP&&SP.caffeine)||0)} / 400 mg <span class="m">(≈ ${(SP&&SP.caffeine)?Math.round((SP.caffeine)/95*10)/10:0} cups coffee)</span></span><span><button class="g" style="width:56px;height:44px;padding:4px;font-size:22px" onclick="modCaf(-50)">−</button> <button class="g" style="width:56px;height:44px;padding:4px;font-size:22px" onclick="modCaf(50)">+</button></span></div><div class="it"><span>Creatine ${Math.max(3,Math.round(P.weight*.05))} g</span><button class="g tick${SP&&SP.creatine?" on":""}" onclick="togSupp('creatine')">${SP&&SP.creatine?"✓":""}</button></div><div class="it"><span>Fish oil + D3 + K2 + E<br><span class="m">1000 mg fish oil · 2000 IU D3 (50 µg) · K2 · 15 mg E</span></span><button class="g tick${SP&&SP.fishoil?" on":""}" onclick="togSupp('fishoil')">${SP&&SP.fishoil?"✓":""}</button></div><div class="m" style="margin-top:6px">Water tap = 250 ml · caffeine tap = 50 mg. Red tick = taken today.</div></div>
  <div class="card"><h2>Micronutrients</h2>${MN.map(x=>bar(x[0],s[x[2]],mt(T.k,x[2]),x[2]=="sodium"?"#8c8577":GR,x[1])).join("")}<div class="m">AI estimates. Treat as approximate.</div></div>
- <div class="card"><h2>Caffeine &amp; vitamins</h2>${VT.map(x=>bar(x[0],s[x[2]],x[3],x[2]=="caffeine"?"#8c8577":BR,x[1])).join("")}<div class="m">AI estimates from your logged food. Your D3+K2+E capsule covers most of the vitamins — food is a bonus.</div></div>`+notes("Coach's notes",nt)}
+ <div class="card"><h2>Caffeine &amp; vitamins</h2>${VT.map(x=>bar(x[0],s[x[2]],x[3],x[2]=="caffeine"?"#8c8577":BR,x[1])).join("")}<div class="m">AI estimates from food + your D3+K2+E capsule on days it's ticked (2000 IU D · 100 µg K2 · 15 mg E).</div></div>`+notes("Coach's notes",nt)}
 async function analyse(){
  const t=$("ai").value.trim();if(!t)return;$("ais").textContent="Calculating…";$("aib").disabled=true;
  try{const r=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+S.access_token},body:JSON.stringify({text:t})}),j=await r.json();
@@ -162,6 +163,7 @@ async function rep(n){
  const m=m0||[],w=w0||[],ss=ss0||[],sp=sp0||[];
  const days=[];for(let d=from;d<=to;d=add(d,1))days.push(d);
  const rows=days.map(d=>{const mm=m.filter(x=>x.day==d),ww=w.filter(x=>x.day==d),ex=ww.reduce((a,x)=>a+x.kcal,0);return{d,n:mm.length,s:sum(mm),ex,T:tg(ex),tr:ww.length}});
+ const suppDays=new Set(sp.filter(x=>x.fishoil).map(x=>x.day));rows.forEach(r=>{if(suppDays.has(r.d)){r.s.vitd+=2000;r.s.vitk+=100;r.s.vite+=15}});
  const L=rows.filter(r=>r.n),N=L.length||1,avg=f=>L.reduce((a,r)=>a+f(r),0)/N;
  const ak=avg(r=>r.s.kcal),at=avg(r=>r.T.k),am=avg(r=>r.T.maint),ap=avg(r=>r.s.protein),sur=ak-am;
  const mx=Math.max(...rows.map(r=>Math.max(r.s.kcal,r.T.k)),1);
